@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="tr" data-tema="koyu">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Morpik dili</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0&icon_names=add,close,dark_mode,delete,light_mode,play_arrow,settings,stop&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="site/stil.css">
+  <script src="site/ayarlar.js"></script>
+  <script>
+    // Tema sayfa çizilmeden seçilsin, yoksa açılışta bir an yanlış renk görünür.
+    document.documentElement.dataset.tema = localStorage.getItem(AYARLAR.TEMA_ANAHTARI)
+      || (matchMedia("(prefers-color-scheme: light)").matches ? "aydinlik" : "koyu");
+  </script>
+</head>
+
+<body>
+  <header class="arac-cubugu">
+    <div class="marka">
+      <span id="morpik-yeri" class="morpik-yeri"></span>
+      <span class="baslik">Morpik dili</span>
+    </div>
+    <div class="dugmeler">
+      <button id="calistir-dugmesi" class="calistir-dugmesi" data-ipucu="Morpik hazırlanıyor..." disabled>
+        <span id="calistir-ikonu" class="material-symbols-outlined dolu">play_arrow</span>
+        <span id="calistir-yazisi">Çalıştır</span>
+      </button>
+      <button id="tema-dugmesi" class="ikon-dugme" aria-label="Temayı değiştir" data-ipucu="">
+        <span id="tema-ikonu" class="material-symbols-outlined">light_mode</span>
+      </button>
+      <div class="ayarlar-kap">
+        <button id="ayarlar-dugmesi" class="ikon-dugme" aria-label="Komutlar ve örnekler" aria-haspopup="true" aria-expanded="false" data-ipucu="Komutlar ve örnekler">
+          <span class="material-symbols-outlined">settings</span>
+        </button>
+        <div id="ayarlar-listesi" class="acilir-liste" hidden>
+          <div class="liste-baslik">Komutlar</div>
+          <div id="komut-listesi"></div>
+          <div class="liste-baslik">Örnekler <span class="liste-notu">tıkla, koda gelsin</span></div>
+          <div id="ornek-listesi"></div>
+        </div>
+        <div id="ornek-kutusu" class="ornek-kutusu" hidden>
+          <div id="ornek-basligi" class="ornek-basligi"></div>
+          <pre id="ornek-kodu"></pre>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="sekme-cubugu">
+    <div id="sekme-listesi" class="sekme-listesi" role="tablist"></div>
+    <button id="yeni-sekme" class="ikon-dugme ipucu-solda" aria-label="Yeni dosya" data-ipucu="Yeni dosya">
+      <span class="material-symbols-outlined">add</span>
+    </button>
+  </div>
+
+  <main class="editor">
+    <pre id="satir-numaralari" class="satir-numaralari" aria-hidden="true"></pre>
+    <div class="kod-alani">
+      <div id="hata-bandi" class="hata-bandi" hidden></div>
+      <div id="hata-dalgasi" class="hata-dalgasi" hidden></div>
+      <textarea id="kod" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Morpik kodu"></textarea>
+    </div>
+  </main>
+
+  <section id="terminal" class="terminal">
+    <div id="terminal-tutamak" class="terminal-tutamak" title="Sürükle: terminali büyüt ya da küçült. Çift tıkla: eski boyu."></div>
+    <div class="terminal-basligi">
+      <span class="terminal-adi">Terminal</span>
+      <span id="hata-sayisi" class="hata-sayisi" hidden>1</span>
+      <button id="temizle-dugmesi" class="ikon-dugme kucuk" aria-label="Terminali temizle" data-ipucu="Terminali temizle">
+        <span class="material-symbols-outlined">delete</span>
+      </button>
+    </div>
+    <div id="cikti" class="cikti" role="log" aria-live="polite"></div>
+  </section>
+
+  <footer id="durum-cubugu" class="durum-cubugu">
+    <span id="durum-yazisi">Morpik hazırlanıyor...</span>
+    <span id="imlec-yeri">Satır 1, Sütun 1</span>
+  </footer>
+
+  <script src="site/komutlar.js"></script>
+  <script src="site/morpik.js"></script>
+  <script src="site/editor.js"></script>
+  <script src="site/sekmeler.js"></script>
+  <script src="site/terminal.js"></script>
+  <script src="site/calistirici.js"></script>
+  <script src="site/uygulama.js"></script>
+</body>
+
+</html>

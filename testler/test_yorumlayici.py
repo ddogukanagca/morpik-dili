@@ -134,6 +134,11 @@ eğer yas >= 18 {
         self.assertEqual(cikti('x = sor "Sayı?"\nyaz x * 2', ["3,5"]), ["7"])
         self.assertEqual(cikti('x = sor "Sayı?"\nyaz x + 1', [" 41 "]), ["42"])
 
+    def test_soru_iptal_edilirse_program_durur(self):
+        sonuc = calistir('yaz 1\nx = sor "?"\nyaz 2', sor=lambda soru: None)
+        self.assertEqual(sonuc["cikti"], ["1"])
+        self.assertEqual(sonuc["hata"]["satir"], 2)
+
     def test_degilse_eger(self):
         kod = """
 not_ = sor "Not?"

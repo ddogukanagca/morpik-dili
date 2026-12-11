@@ -193,7 +193,10 @@ class Yorumlayici:
 
         if isinstance(dugum, Sor):
             soru = "" if dugum.soru is None else metne_cevir(self.hesapla(dugum.soru))
-            return cevabi_coz(self.sor(soru))
+            cevap = self.sor(soru)
+            if cevap is None:  # soru penceresinde İptal'e basıldı
+                raise MorpikHatasi(dugum.satir, "Soru iptal edildi; program durduruldu.")
+            return cevabi_coz(cevap)
 
         if isinstance(dugum, Cagri):
             deger = self.cagri_yap(dugum)

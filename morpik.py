@@ -38,6 +38,13 @@ def calistir(kod, sor=None, yaz=None):
     return {"cikti": cikti, "hata": None}
 
 
+def _terminalden_sor(soru):
+    try:
+        return input(soru + " ")
+    except EOFError:  # cevap gelmedi (Ctrl+Z ya da dosya bitti)
+        return None
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     if len(sys.argv) != 2:
@@ -45,7 +52,7 @@ if __name__ == "__main__":
         sys.exit(1)
     with open(sys.argv[1], encoding="utf-8") as dosya:
         kod = dosya.read()
-    sonuc = calistir(kod, sor=lambda soru: input(soru + " "), yaz=print)
+    sonuc = calistir(kod, sor=_terminalden_sor, yaz=print)
     hata = sonuc["hata"]
     if hata:
         yer = f"{hata['satir']}. satırda hata" if hata["satir"] else "Hata"
