@@ -4,6 +4,8 @@ Ekranı bilmez: yazılacak her satırı kendisine verilen `yaz` fonksiyonuna gö
 soruları da kendisine verilen `sor` fonksiyonuna sorar.
 """
 
+import math
+
 from dil import ayarlar
 from dil.agac import (
     Atama, Cagri, CagriKomutu, Degil, Degisken, DondurKomutu, EgerKomutu, Eksi,
@@ -23,8 +25,24 @@ class _Donus(Exception):
         self.deger = deger
 
 
+_EN_BUYUK = 10**ayarlar.BASAMAK_SINIRI
+
+
+def _buyuklugu_denetle(sonuc, satir):
+    """Sayı çok büyüdüyse durdurur: dev tam sayılar sayfayı dondurur, ondalıklar 'inf' olur."""
+    if isinstance(sonuc, float) and not math.isfinite(sonuc):
+        raise MorpikHatasi(satir, "Sayı çok büyüdü; Morpik bu kadar büyük sayılarla çalışamaz.")
+    if tam_sayi_mi(sonuc) and abs(sonuc) >= _EN_BUYUK:
+        raise MorpikHatasi(satir, f"Sayı çok büyüdü ({ayarlar.BASAMAK_SINIRI} basamaktan uzun).")
+    return sonuc
+
+
 def islem_yap(isaret, sol, sag, satir):
     """İki değer arasında işlem (+ - * / %) ya da karşılaştırma (== != < > <= >=) yapar."""
+    return _buyuklugu_denetle(_islem(isaret, sol, sag, satir), satir)
+
+
+def _islem(isaret, sol, sag, satir):
     if isaret == "==":
         return tur_adi(sol) == tur_adi(sag) and sol == sag
     if isaret == "!=":
@@ -96,8 +114,8 @@ class Yorumlayici:
         if self.adim > ayarlar.ADIM_SINIRI:
             raise MorpikHatasi(
                 satir,
-                f"Program çok uzun sürdü ({ayarlar.ADIM_SINIRI} adım). "
-                "Sonsuz döngü olabilir: surece koşulu bir gün yanlış oluyor mu?",
+                f"Program çok uzun sürdü ({ayarlar.ADIM_SINIRI} adımı geçti) ve durduruldu. "
+                "Sonsuz döngü olabilir ya da döngü çok fazla dönüyor.",
             )
 
     # ---------- komutlar ----------

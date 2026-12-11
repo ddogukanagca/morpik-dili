@@ -1,5 +1,7 @@
 """Morpik değerleri: sayı, yazı, doğru/yanlış. Türünü bulmak ve ekranda göstermek."""
 
+import re
+
 
 def sayi_mi(deger):
     # Python'da True ve False da sayı sayılır; Morpik'te sayılmaz.
@@ -38,18 +40,16 @@ def gosterim(deger):
     return metne_cevir(deger)
 
 
+_TAM_SAYI = re.compile(r"-?\d{1,1000}", re.ASCII)
+_ONDALIK = re.compile(r"-?\d{1,300}[.,]\d{1,300}", re.ASCII)
+
+
 def cevabi_coz(metin):
-    """sor'a verilen cevap sayıya benziyorsa sayı yapar: "18" → 18, "3,5" → 3.5"""
+    """sor'a verilen cevap sayıya benziyorsa sayı yapar: "18" → 18, "3,5" → 3.5
+    Yalnız düz rakamlar sayı sayılır; "1e5", "1_000", "nan" gibi yazılar yazı kalır."""
     metin = (metin or "").strip()
-    duz = metin.replace(",", ".", 1) if metin.count(",") == 1 and "." not in metin else metin
-    try:
-        return int(duz)
-    except ValueError:
-        pass
-    try:
-        sayi = float(duz)
-    except ValueError:
-        return metin
-    if sayi != sayi or sayi in (float("inf"), float("-inf")):  # "nan", "inf" gibi yazılar yazı kalsın
-        return metin
-    return sayi
+    if _TAM_SAYI.fullmatch(metin):
+        return int(metin)
+    if _ONDALIK.fullmatch(metin):
+        return float(metin.replace(",", "."))
+    return metin

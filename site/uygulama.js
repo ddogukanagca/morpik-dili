@@ -161,6 +161,17 @@
       olay.preventDefault();
       calistir();
     }
+    // Ctrl+S: kod zaten kendiliğinden saklanıyor; tarayıcının "sayfayı kaydet" penceresi açılmasın
+    if ((olay.ctrlKey || olay.metaKey) && olay.key.toLowerCase() === "s") {
+      olay.preventDefault();
+      sekmeler.kaydet();
+      const oncekiYazi = $("durum-yazisi").textContent;
+      const oncekiHatali = $("durum-cubugu").classList.contains("hatali");
+      durum("Kaydedildi", oncekiHatali);
+      setTimeout(() => {
+        if ($("durum-yazisi").textContent === "Kaydedildi") durum(oncekiYazi, oncekiHatali);
+      }, 1500);
+    }
   });
 
   // ---------- terminali temizle ----------
@@ -183,7 +194,7 @@
   $("tema-dugmesi").addEventListener("click", () => {
     const yeni = document.documentElement.dataset.tema === "koyu" ? "aydinlik" : "koyu";
     document.documentElement.dataset.tema = yeni;
-    localStorage.setItem(AYARLAR.TEMA_ANAHTARI, yeni);
+    Saklama.koy(AYARLAR.TEMA_ANAHTARI, yeni);
     temaGoster();
   });
   temaGoster();

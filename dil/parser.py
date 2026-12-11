@@ -98,6 +98,9 @@ class _Parser:
 
     def fazladan_hatasi(self):
         fazla = self.bak()
+        onceki = self.jetonlar[self.konum - 1]
+        if fazla.deger == "," and onceki.tur == "SAYI" and self.uyuyor("SAYI", ileri=1):
+            raise MorpikHatasi(fazla.satir, "Ondalık sayılarda virgül değil nokta kullanılır: 3.5")
         mesaj = f"'{_jeton_metni(fazla)}' fazladan gelmiş; bir satıra tek komut yazılır."
         if fazla.tur in ("SAYI", "YAZI", "KELIME") or fazla.deger == ",":
             mesaj += " Birden çok şeyi yan yana yazdırmak için araya + koy."

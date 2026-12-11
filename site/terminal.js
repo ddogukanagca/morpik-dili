@@ -3,13 +3,25 @@
 const Terminal = (function () {
   function kur({ bolum, cikti, rozet, tutamak }) {
     let bekleyenSoru = null; // { girdi, bitir }
+    let kaydirmaSirada = false;
+
+    // En alta kaydırma, ekran çizilmeden hemen önce bir kez yapılır. Her satırda yapılsa
+    // tarayıcı her seferinde sayfayı yeniden ölçer ve binlerce satırlık çıktıda donar.
+    function asagiKaydir() {
+      if (kaydirmaSirada) return;
+      kaydirmaSirada = true;
+      requestAnimationFrame(() => {
+        kaydirmaSirada = false;
+        cikti.scrollTop = cikti.scrollHeight;
+      });
+    }
 
     function yaz(metin, sinif) {
       const satir = document.createElement("div");
       if (sinif) satir.className = sinif;
       satir.textContent = metin;
       cikti.appendChild(satir);
-      cikti.scrollTop = cikti.scrollHeight;
+      asagiKaydir();
       return satir;
     }
 
@@ -81,7 +93,7 @@ const Terminal = (function () {
       return yeniBoy;
     }
 
-    const kayitli = Number(localStorage.getItem(AYARLAR.TERMINAL_ANAHTARI));
+    const kayitli = Number(Saklama.al(AYARLAR.TERMINAL_ANAHTARI));
     if (kayitli) boyVer(kayitli);
 
     tutamak.addEventListener("pointerdown", (olay) => {
@@ -97,7 +109,7 @@ const Terminal = (function () {
         tutamak.removeEventListener("pointermove", hareket);
         tutamak.classList.remove("surukleniyor");
         document.body.classList.remove("surukleniyor");
-        localStorage.setItem(AYARLAR.TERMINAL_ANAHTARI, Math.round(bolum.getBoundingClientRect().height));
+        Saklama.koy(AYARLAR.TERMINAL_ANAHTARI, Math.round(bolum.getBoundingClientRect().height));
       };
       tutamak.addEventListener("pointermove", hareket);
       tutamak.addEventListener("pointerup", birak, { once: true });
@@ -106,7 +118,7 @@ const Terminal = (function () {
 
     tutamak.addEventListener("dblclick", () => {
       bolum.style.height = "";
-      localStorage.removeItem(AYARLAR.TERMINAL_ANAHTARI);
+      Saklama.sil(AYARLAR.TERMINAL_ANAHTARI);
     });
 
     window.addEventListener("resize", () => {

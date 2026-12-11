@@ -52,6 +52,20 @@ class SatirTesti(unittest.TestCase):
     def test_yan_yana_iki_deger(self):
         self.assertIn("araya + koy", hata('yaz "Yaş: " 15')["mesaj"])
 
+    def test_ondalikta_virgul(self):
+        self.assertIn("nokta", hata("x = 3,5")["mesaj"])
+
+    def test_noktayla_baslayan_ondalik(self):
+        self.assertIn("0.5", hata("yaz .5")["mesaj"])
+
+    def test_rakamla_baslayan_ad(self):
+        self.assertIn("rakamla başlayamaz", hata("2x = 5")["mesaj"])
+
+    def test_beklenmedik_python_hatasi_da_duzgun_doner(self):
+        sonuc = calistir('x = sor "?"', sor=lambda soru: 1 / 0)
+        self.assertIsNone(sonuc["hata"]["satir"])
+        self.assertIn("beklenmedik", sonuc["hata"]["mesaj"])
+
 
 if __name__ == "__main__":
     unittest.main()

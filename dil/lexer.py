@@ -25,6 +25,7 @@ TANIDIK_YANLISLAR = {
     "&": "Morpik'te & yerine ve yazılır.",
     "|": "Morpik'te | yerine veya yazılır.",
     ";": "Satır sonuna ; konmaz; her komut kendi satırında biter.",
+    ".": "Ondalık sayılar 0.5 gibi, başta rakamla yazılır.",
     "[": "Listeler Morpik'te henüz yok.",
     "]": "Listeler Morpik'te henüz yok.",
 }
@@ -71,6 +72,11 @@ def parcala(kod):
             metin = kod[bas:i]
             if metin.count(".") > 1 or metin.endswith("."):
                 raise MorpikHatasi(satir, f"'{metin}' geçerli bir sayı değil.")
+            if i < len(kod) and (kod[i].isalpha() or kod[i] == "_"):
+                son = i
+                while son < len(kod) and (kod[son].isalnum() or kod[son] == "_"):
+                    son += 1
+                raise MorpikHatasi(satir, f"'{kod[bas:son]}': değişken adları rakamla başlayamaz.")
             deger = float(metin) if "." in metin else int(metin)
             jetonlar.append(Jeton("SAYI", deger, satir))
 

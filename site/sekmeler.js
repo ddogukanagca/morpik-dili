@@ -6,7 +6,7 @@ const Sekmeler = (function () {
 
     function yukle() {
       try {
-        const kayit = JSON.parse(localStorage.getItem(AYARLAR.SEKME_ANAHTARI));
+        const kayit = JSON.parse(Saklama.al(AYARLAR.SEKME_ANAHTARI));
         const sekmeler = (kayit?.sekmeler || []).filter((s) => typeof s?.ad === "string" && typeof s?.kod === "string");
         if (sekmeler.length) {
           return { etkin: Math.min(Math.max(0, kayit.etkin | 0), sekmeler.length - 1), sekmeler };
@@ -15,7 +15,7 @@ const Sekmeler = (function () {
         // bozuk kayıt: baştan başla
       }
       // İlk sürümde tek bir kod saklanıyordu; varsa ilk sekme o olsun.
-      const eski = localStorage.getItem(AYARLAR.KOD_ANAHTARI);
+      const eski = Saklama.al(AYARLAR.KOD_ANAHTARI);
       return { etkin: 0, sekmeler: [{ ad: "program.mp", kod: eski ?? AYARLAR.ILK_KOD }] };
     }
 
@@ -24,7 +24,7 @@ const Sekmeler = (function () {
     }
 
     function diskeYaz() {
-      localStorage.setItem(AYARLAR.SEKME_ANAHTARI, JSON.stringify(veri));
+      Saklama.koy(AYARLAR.SEKME_ANAHTARI, JSON.stringify(veri));
     }
 
     function kaydet() {
@@ -119,6 +119,7 @@ const Sekmeler = (function () {
         yer.setAttribute("aria-selected", etkin);
         yer.tabIndex = etkin ? 0 : -1;
         yer.title = "Adını değiştirmek için çift tıkla";
+        yer.setAttribute("aria-label", sekme.ad);
 
         const ad = document.createElement("span");
         ad.textContent = sekme.ad;

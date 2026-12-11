@@ -35,6 +35,9 @@ def calistir(kod, sor=None, yaz=None):
     except RecursionError:
         mesaj = "Program çok derine indi (çok fazla iç içe işlem ya da çağrı)."
         return {"cikti": cikti, "hata": {"satir": None, "mesaj": mesaj}}
+    except Exception as hata:  # Morpik'in kendi hatası: kullanıcıya yine de düzgün bir mesaj ver
+        mesaj = f"Morpik'in içinde beklenmedik bir sorun çıktı ({type(hata).__name__})."
+        return {"cikti": cikti, "hata": {"satir": None, "mesaj": mesaj}}
     return {"cikti": cikti, "hata": None}
 
 

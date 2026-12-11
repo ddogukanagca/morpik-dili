@@ -1,5 +1,6 @@
 import unittest
 
+from dil.degerler import cevabi_coz
 from morpik import calistir
 
 
@@ -53,6 +54,21 @@ class TemelTesti(unittest.TestCase):
         sonuc = calistir("yaz 1\nyaz 2\nyaz (3")
         self.assertEqual(sonuc["cikti"], [])
         self.assertEqual(sonuc["hata"]["satir"], 3)
+
+
+class BuyukSayiTesti(unittest.TestCase):
+    def test_buyuk_ama_sinirda_sayi_calisir(self):
+        kod = "x = 1\ni = 1\nsurece i <= 100 {\n    x = x * i\n    i = i + 1\n}\nyaz x"
+        self.assertEqual(len(cikti(kod)[0]), 158)  # 100 faktöriyel 158 basamak
+
+    def test_dev_sayi_durdurulur(self):
+        # her turda basamak sayısı ikiye katlanır; durdurulmasa sayfa donardı
+        sonuc = hata("x = 10\ntekrarla 30 {\n    x = x * x\n}\nyaz x")
+        self.assertEqual(sonuc["satir"], 3)
+        self.assertIn("çok büyüdü", sonuc["mesaj"])
+
+    def test_sonsuz_ondalik_durdurulur(self):
+        self.assertIn("çok büyüdü", hata("x = 1.5\ntekrarla 400 {\n    x = x * 1000\n}")["mesaj"])
 
 
 class DegiskenTesti(unittest.TestCase):
@@ -133,6 +149,13 @@ eğer yas >= 18 {
         self.assertEqual(cikti('ad = sor "Adın?"\nyaz "Selam " + ad', ["Ali"]), ["Selam Ali"])
         self.assertEqual(cikti('x = sor "Sayı?"\nyaz x * 2', ["3,5"]), ["7"])
         self.assertEqual(cikti('x = sor "Sayı?"\nyaz x + 1', [" 41 "]), ["42"])
+
+    def test_cevap_ne_zaman_sayi_olur(self):
+        ornekler = {"18": 18, "-4": -4, "3,5": 3.5, "2.25": 2.25, " 7 ": 7,
+                    "Ali": "Ali", "1_000": "1_000", "1e5": "1e5", "nan": "nan", "": "", "٣": "٣"}
+        for cevap, beklenen in ornekler.items():
+            with self.subTest(cevap=cevap):
+                self.assertEqual(cevabi_coz(cevap), beklenen)
 
     def test_soru_iptal_edilirse_program_durur(self):
         sonuc = calistir('yaz 1\nx = sor "?"\nyaz 2', sor=lambda soru: None)
