@@ -38,6 +38,26 @@ class LexerTesti(unittest.TestCase):
         with self.assertRaises(MorpikHatasi):
             parcala("yaz 3 @ 4")
 
+    def test_iki_harfli_isaretler(self):
+        degerler = [j.deger for j in parcala("a <= b == c != d >= e < f > g = h")]
+        self.assertEqual(degerler[1:-1:2], ["<=", "==", "!=", ">=", "<", ">", "="])
+
+    def test_turkce_harfli_anahtar_kelime(self):
+        for yazim in ("eger", "eğer"):
+            jeton = parcala(yazim)[0]
+            self.assertEqual((jeton.tur, jeton.deger), ("ANAHTAR", "eger"))
+        self.assertEqual(parcala("çağır")[0].deger, "cagir")
+        self.assertEqual(parcala("yanlış")[0].deger, "yanlis")
+
+    def test_degisken_adi_turkce_harfli(self):
+        jeton = parcala("sayı")[0]
+        self.assertEqual((jeton.tur, jeton.deger), ("KELIME", "sayı"))
+
+    def test_tek_tirnak_ipucu(self):
+        with self.assertRaises(MorpikHatasi) as h:
+            parcala("yaz 'selam'")
+        self.assertIn("çift tırnak", h.exception.mesaj)
+
     def test_bozuk_sayi(self):
         with self.assertRaises(MorpikHatasi):
             parcala("yaz 1.2.3")

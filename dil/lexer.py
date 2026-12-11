@@ -7,9 +7,34 @@ from dataclasses import dataclass
 
 from dil.hata import MorpikHatasi
 
-ANAHTAR_KELIMELER = {"yaz"}
-ISARETLER = "+-*/%()"
+# Morpik'in kendi kelimeleri. Türkçe harfli yazılırsa da tanınır: eğer → eger
+ANAHTAR_KELIMELER = {
+    "yaz", "sor",
+    "eger", "degilse", "tekrarla", "surece",
+    "fonksiyon", "dondur", "cagir",
+    "ve", "veya", "degil", "dogru", "yanlis",
+}
+IKI_HARFLI_ISARETLER = {"==", "!=", "<=", ">="}
+TEK_HARFLI_ISARETLER = "+-*/%()<>={},"
 RAKAMLAR = "0123456789"
+
+# Başka dillerden alışkanlıkla yazılan işaretler için ipuçları
+TANIDIK_YANLISLAR = {
+    "'": 'Yazılar çift tırnakla yazılır: "selam"',
+    "!": "Eşit değil için != , tersini almak için degil yaz.",
+    "&": "Morpik'te & yerine ve yazılır.",
+    "|": "Morpik'te | yerine veya yazılır.",
+    ";": "Satır sonuna ; konmaz; her komut kendi satırında biter.",
+    "[": "Listeler Morpik'te henüz yok.",
+    "]": "Listeler Morpik'te henüz yok.",
+}
+
+_TURKCE_HARFLER = str.maketrans("çğıöşüÇĞİÖŞÜ", "cgiosuCGIOSU")
+
+
+def ascii_yap(kelime):
+    """Türkçe harfleri düz harfe çevirir: çağır → cagir"""
+    return kelime.translate(_TURKCE_HARFLER)
 
 
 @dataclass
@@ -62,15 +87,22 @@ def parcala(kod):
             while i < len(kod) and (kod[i].isalnum() or kod[i] == "_"):
                 i += 1
             kelime = kod[bas:i]
-            tur = "ANAHTAR" if kelime in ANAHTAR_KELIMELER else "KELIME"
-            jetonlar.append(Jeton(tur, kelime, satir))
+            if ascii_yap(kelime) in ANAHTAR_KELIMELER:
+                jetonlar.append(Jeton("ANAHTAR", ascii_yap(kelime), satir))
+            else:
+                jetonlar.append(Jeton("KELIME", kelime, satir))
 
-        elif harf in ISARETLER:
+        elif kod[i : i + 2] in IKI_HARFLI_ISARETLER:
+            jetonlar.append(Jeton("ISARET", kod[i : i + 2], satir))
+            i += 2
+
+        elif harf in TEK_HARFLI_ISARETLER:
             jetonlar.append(Jeton("ISARET", harf, satir))
             i += 1
 
         else:
-            raise MorpikHatasi(satir, f"'{harf}' işaretini tanımıyorum.")
+            ipucu = TANIDIK_YANLISLAR.get(harf, "")
+            raise MorpikHatasi(satir, f"'{harf}' işaretini tanımıyorum. {ipucu}".strip())
 
     jetonlar.append(Jeton("SON", None, satir))
     return jetonlar

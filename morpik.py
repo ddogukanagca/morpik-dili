@@ -13,16 +13,28 @@ from dil.parser import agac_kur
 from dil.yorumlayici import Yorumlayici
 
 
-def calistir(kod):
+def calistir(kod, sor=None, yaz=None):
     """Kodu çalıştırır. Sonucu sade bir sözlük olarak döndürür:
     {"cikti": [satırlar], "hata": None ya da {"satir": 3, "mesaj": "..."}}
+
+    sor: soruyu alıp cevabı döndüren fonksiyon (verilmezse cevap boş sayılır).
+    yaz: her çıktı satırı yazıldığı anda çağrılır (isteğe bağlı; site için).
     """
     cikti = []
+
+    def satir_yaz(metin):
+        cikti.append(metin)
+        if yaz:
+            yaz(metin)
+
     try:
         program = agac_kur(parcala(kod))
-        Yorumlayici(yaz=cikti.append).calistir(program)
+        Yorumlayici(yaz=satir_yaz, sor=sor or (lambda soru: "")).calistir(program)
     except MorpikHatasi as hata:
         return {"cikti": cikti, "hata": {"satir": hata.satir, "mesaj": hata.mesaj}}
+    except RecursionError:
+        mesaj = "Program çok derine indi (çok fazla iç içe işlem ya da çağrı)."
+        return {"cikti": cikti, "hata": {"satir": None, "mesaj": mesaj}}
     return {"cikti": cikti, "hata": None}
 
 
@@ -32,9 +44,10 @@ if __name__ == "__main__":
         print("Kullanım: py morpik.py dosya.mp")
         sys.exit(1)
     with open(sys.argv[1], encoding="utf-8") as dosya:
-        sonuc = calistir(dosya.read())
-    for satir in sonuc["cikti"]:
-        print(satir)
-    if sonuc["hata"]:
-        print(f"{sonuc['hata']['satir']}. satırda hata: {sonuc['hata']['mesaj']}")
+        kod = dosya.read()
+    sonuc = calistir(kod, sor=lambda soru: input(soru + " "), yaz=print)
+    hata = sonuc["hata"]
+    if hata:
+        yer = f"{hata['satir']}. satırda hata" if hata["satir"] else "Hata"
+        print(f"{yer}: {hata['mesaj']}")
         sys.exit(1)
