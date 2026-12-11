@@ -145,4 +145,4 @@ py -m unittest discover -s testler
 - Listeler yok; dosya, internet ve sınıflar da yok
 - Yazının içine çift tırnak (`"`) konamıyor
 - Bir program en çok 100.000 adım atabiliyor, sayılar en çok 1000 basamak olabiliyor
-- Terminalde soru sormayı Chrome ve Edge destekliyor; desteklemeyen tarayıcılarda (ör. Safari) tarayıcının soru penceresi açılıyor
+- Terminalde soru sormayı Chrome, Edge ve Firefox destekliyor; desteklemeyen tarayıcılarda (ör. Safari) tarayıcının soru penceresi açılıyor
